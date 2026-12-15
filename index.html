@@ -39,6 +39,15 @@
     .animate-cart-bounce {
       animation: cartBounce 0.4s ease-in-out;
     }
+
+    /* Animasi Muncul Floating Cart Bar Bawah */
+    @keyframes slideUpBar {
+      0% { transform: translateY(100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUpBar 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col relative bg-[#FAF7F2] text-[#4A3B32] dark:bg-[#1E1815] dark:text-[#EAE3D9] transition-colors duration-300">
@@ -129,14 +138,14 @@
   </div>
 
   <!-- Menu Grid -->
-  <main class="max-w-4xl mx-auto px-4 mt-3 flex-1 w-full pb-10">
+  <main id="mainContent" class="max-w-4xl mx-auto px-4 mt-3 flex-1 w-full pb-10 transition-all">
     <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
       <p class="text-center text-sm text-[#8C7A6B] dark:text-[#B8A89A] py-10 col-span-full">Memuat katalog menu...</p>
     </div>
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-[#FFFDF9] dark:bg-[#2A221E] border-t border-[#E6DFD5] dark:border-[#3D322C] mt-auto py-6 px-4 text-center transition-colors">
+  <footer id="pageFooter" class="bg-[#FFFDF9] dark:bg-[#2A221E] border-t border-[#E6DFD5] dark:border-[#3D322C] mt-auto py-6 px-4 text-center transition-all">
     <div class="max-w-4xl mx-auto flex flex-col items-center gap-2">
       <!-- Link Instagram -->
       <a 
@@ -162,6 +171,24 @@
       </p>
     </div>
   </footer>
+
+  <!-- STICKY FLOATING BOTTOM CART BAR (Gaya ShopeeFood) -->
+  <div id="floatingCartBar" style="display:none;" class="fixed bottom-4 left-0 right-0 z-30 px-4 pointer-events-none">
+    <div 
+      onclick="openCartModal()"
+      class="max-w-4xl mx-auto pointer-events-auto cursor-pointer rounded-full bg-[#5C4033] dark:bg-[#D4A373] text-white dark:text-[#1E1815] p-2 pl-4 sm:pl-5 shadow-2xl border border-[#4A3328]/20 dark:border-[#F3ECE0]/20 flex items-center justify-between gap-3 transition-transform active:scale-[0.99] animate-slide-up"
+    >
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold truncate">
+        <span class="text-base sm:text-lg">🛒</span>
+        <span id="floatingCartCount">0 Item</span>
+        <span class="opacity-60">•</span>
+        <span id="floatingCartTotal">Rp 0</span>
+      </div>
+      <span class="bg-[#FFFDF9] dark:bg-[#F3ECE0] text-[#3D2E24] dark:text-[#1E1815] px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-sm flex-shrink-0 flex items-center gap-1">
+        Lihat Keranjang <span>→</span>
+      </span>
+    </div>
+  </div>
 
   <!-- POPUP / MODAL PREVIEW FOTO PRODUK -->
   <div id="imageOverlay" style="display:none;" onclick="closeImageModal()" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
@@ -466,6 +493,9 @@
 
     function renderCartBtn(shouldAnimate = false) {
       const totalItems = cart.reduce((a, b) => a + b.qty, 0);
+      const totalPrice = cart.reduce((a, b) => a + (b.price * b.qty), 0);
+      
+      // 1. Update Tombol Keranjang Header Atas
       const countSpan = document.getElementById("cartItemCount");
       const btn = document.getElementById("mainCartBtn");
       
@@ -477,6 +507,36 @@
         btn.classList.remove("animate-cart-bounce");
         void btn.offsetWidth;
         btn.classList.add("animate-cart-bounce");
+      }
+
+      // 2. Update Sticky Floating Bottom Cart Bar
+      const floatingBar = document.getElementById("floatingCartBar");
+      const floatingCount = document.getElementById("floatingCartCount");
+      const floatingTotal = document.getElementById("floatingCartTotal");
+      const pageFooter = document.getElementById("pageFooter");
+
+      if (floatingBar && floatingCount && floatingTotal) {
+        if (totalItems > 0) {
+          floatingCount.innerText = `${totalItems} Item`;
+          floatingTotal.innerText = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+          
+          const wasHidden = floatingBar.style.display === "none";
+          floatingBar.style.display = "block";
+          
+          if (wasHidden) {
+            const innerBar = floatingBar.firstElementChild;
+            if (innerBar) {
+              innerBar.classList.remove("animate-slide-up");
+              void innerBar.offsetWidth;
+              innerBar.classList.add("animate-slide-up");
+            }
+          }
+
+          if (pageFooter) pageFooter.style.paddingBottom = "92px";
+        } else {
+          floatingBar.style.display = "none";
+          if (pageFooter) pageFooter.style.paddingBottom = "";
+        }
       }
     }
 
