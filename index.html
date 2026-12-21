@@ -100,8 +100,8 @@
     <p class="text-xs sm:text-sm text-[#6E5D4F] dark:text-[#D9CEC1] max-w-md mx-auto italic font-serif-custom mb-2">"A Little Joy in Every Bite"</p>
     <p class="text-[11px] sm:text-xs text-[#8C7A6B] dark:text-[#B8A89A] max-w-md mx-auto mb-2.5">Nikmati kelembutan Salt Bread dan aneka pastry olahan bahan premium pilihan fresh setiap hari.</p>
     
-    <!-- BADGE INFO PRE ORDER -->
-    <div class="inline-flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-[#332A24] border border-[#D9CEC1] dark:border-[#4A3B32] px-3 py-1 rounded-full shadow-sm text-[11px] font-semibold text-[#5C4033] dark:text-[#EAE3D9]">
+    <!-- BADGE INFO PRE ORDER / STATUS BUKA TUTUP -->
+    <div id="storeStatusBadge" class="inline-flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-[#332A24] border border-[#D9CEC1] dark:border-[#4A3B32] px-3 py-1 rounded-full shadow-sm text-[11px] font-semibold text-[#5C4033] dark:text-[#EAE3D9]">
       <span>⏳</span> Sistem Pre-Order (PO 2-3 Hari setelah Invoice dikirim)
     </div>
   </section>
@@ -217,6 +217,17 @@
 
       <!-- Content Area -->
       <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+        <!-- BANNER PERINGATAN JIKA STATUS TOKO CLOSE -->
+        <div id="closedOrderBanner" style="display:none;" class="bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800/70 p-3 rounded-xl flex items-start gap-2.5">
+          <span class="text-base">🔴</span>
+          <div>
+            <h5 class="text-xs font-bold text-red-700 dark:text-red-300">Open PO Sedang Ditutup</h5>
+            <p class="text-[11px] text-red-600 dark:text-red-200/90 leading-relaxed mt-0.5">
+              Kamu tetap bisa menyimpan menu di keranjang. Cek jadwal open PO berikutnya di WhatsApp <a href="https://wa.me/6285111637775" target="_blank" class="underline font-bold">085111637775</a>.
+            </p>
+          </div>
+        </div>
+
         <!-- List Produk -->
         <div id="cartItemsList" class="flex flex-col gap-3"></div>
 
@@ -259,7 +270,7 @@
           <span class="text-sm text-[#7A695A] dark:text-[#B8A89A] font-medium">Total Estimasi</span>
           <span id="cartTotalPrice" class="text-lg font-bold text-[#5C4033] dark:text-[#D4A373]">Rp 0</span>
         </div>
-        <button onclick="sendCartWA()" class="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#1EBE57] transition-all flex items-center justify-center gap-2">
+        <button id="checkoutWaBtn" onclick="sendCartWA()" class="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#1EBE57] transition-all flex items-center justify-center gap-2">
           💬 Pesan via WhatsApp
         </button>
       </div>
@@ -275,6 +286,7 @@
     let selectedCategory = "Filter Menu disini";
     let searchQuery = "";
     let isDark = false;
+    let isStoreOpen = true;
 
     function updateSliderUI() {
       const knob = document.getElementById("sliderKnob");
@@ -323,18 +335,56 @@
       }
     }
 
+    function applyStoreStatusUI() {
+      const badge = document.getElementById("storeStatusBadge");
+      const checkoutBtn = document.getElementById("checkoutWaBtn");
+      const closedBanner = document.getElementById("closedOrderBanner");
+
+      if (isStoreOpen) {
+        if (badge) {
+          badge.className = "inline-flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-[#332A24] border border-[#D9CEC1] dark:border-[#4A3B32] px-3 py-1 rounded-full shadow-sm text-[11px] font-semibold text-[#5C4033] dark:text-[#EAE3D9]";
+          badge.innerHTML = `<span>⏳</span> Sistem Pre-Order (PO 2-3 Hari setelah Invoice dikirim)`;
+        }
+        if (closedBanner) closedBanner.style.display = "none";
+        if (checkoutBtn) {
+          checkoutBtn.disabled = false;
+          checkoutBtn.className = "w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#1EBE57] transition-all flex items-center justify-center gap-2 cursor-pointer";
+          checkoutBtn.innerHTML = `💬 Pesan via WhatsApp`;
+        }
+      } else {
+        if (badge) {
+          badge.className = "inline-flex items-center gap-1.5 bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-800 px-3.5 py-1.5 rounded-full shadow-sm text-[11px] font-semibold text-red-700 dark:text-red-300";
+          badge.innerHTML = `<span>🔴</span> Open PO Tutup • <a href="https://wa.me/${WA_NUMBER}" target="_blank" class="underline font-bold">Cek jadwal di 085111637775</a>`;
+        }
+        if (closedBanner) closedBanner.style.display = "flex";
+        if (checkoutBtn) {
+          checkoutBtn.disabled = true;
+          checkoutBtn.className = "w-full bg-gray-300 dark:bg-[#382E28] text-gray-500 dark:text-[#8C7A6B] py-3 rounded-xl font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2";
+          checkoutBtn.innerHTML = `🔒 Pemesanan Sedang Ditutup`;
+        }
+      }
+    }
+
     async function init() {
       initDarkMode();
       loadSavedCart();
       try {
         const res = await fetch(APPS_SCRIPT_URL);
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        
+        // Mendukung format baru ({ storeStatus, menu }) maupun format lama (array langsung)
+        if (Array.isArray(data)) {
           menuItems = data;
+          isStoreOpen = true;
+        } else if (data && typeof data === "object") {
+          if (Array.isArray(data.menu)) menuItems = data.menu;
+          const statusStr = String(data.storeStatus || "OPEN").trim().toUpperCase();
+          isStoreOpen = statusStr !== "CLOSE" && statusStr !== "CLOSED";
         }
       } catch (err) {
         console.error("Gagal mengambil data dari Google Sheets:", err);
       }
+      applyStoreStatusUI();
       renderCategories();
       renderMenu();
       renderCartBtn(false);
@@ -541,6 +591,7 @@
     }
 
     function openCartModal() {
+      applyStoreStatusUI();
       renderCartModalContent();
       const modal = document.getElementById("cartOverlay");
       modal.style.display = "flex";
@@ -598,6 +649,11 @@
     }
 
     function sendCartWA() {
+      if (!isStoreOpen) {
+        alert("Maaf, pemesanan Open PO sedang ditutup sementara. Cek jadwal berikutnya di WhatsApp 085111637775.");
+        return;
+      }
+
       if (cart.length === 0) {
         alert("Keranjang kamu masih kosong. Silakan pilih menu terlebih dahulu.");
         return;
@@ -616,19 +672,40 @@
       }
 
       let text = `Halo Daily Dough, saya *${name}* ingin memesan menu berikut:\n\n`;
+      let itemsSummaryLines = [];
       let total = 0;
 
       cart.forEach((item, idx) => {
         const subtotal = item.price * item.qty;
         total += subtotal;
+        const line = `${idx + 1}. ${item.name} (${item.qty}x) = Rp ${subtotal.toLocaleString('id-ID')}`;
         text += `${idx + 1}. *${item.name}* (${item.qty}x) = Rp ${subtotal.toLocaleString('id-ID')}\n`;
+        itemsSummaryLines.push(line);
       });
 
-      text += `\n*Total Estimasi: Rp ${total.toLocaleString('id-ID')}*`;
+      const totalFormatted = `Rp ${total.toLocaleString('id-ID')}`;
+      text += `\n*Total Estimasi: ${totalFormatted}*`;
       text += `\n\n_*(Catatan: PO 2-3 hari terhitung setelah Invoice dikirim)*_`;
 
       if (note) {
         text += `\n*Catatan Pemesan:* ${note}`;
+      }
+
+      // Kirim notifikasi ke Telegram + catat ke Google Sheets (Order_Log) di background
+      try {
+        fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            name: name,
+            itemsSummary: itemsSummaryLines.join("\n"),
+            totalFormatted: totalFormatted,
+            note: note
+          })
+        });
+      } catch (e) {
+        console.error("Gagal kirim log pesanan:", e);
       }
 
       cart = [];
