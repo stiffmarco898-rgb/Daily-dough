@@ -95,10 +95,10 @@
   </header>
 
   <!-- Hero Banner -->
-  <section class="bg-[#F3ECE0] dark:bg-[#261F1B] py-6 px-4 text-center border-b border-[#E6DFD5] dark:border-[#3D322C] transition-colors">
-    <h2 class="font-serif-custom text-2xl sm:text-3xl font-bold text-[#3D2E24] dark:text-[#F3ECE0] mb-1">Daily Dough</h2>
-    <p class="text-xs sm:text-sm text-[#6E5D4F] dark:text-[#D9CEC1] max-w-md mx-auto italic font-serif-custom mb-2">"A Little Joy in Every Bite"</p>
-    <p class="text-[11px] sm:text-xs text-[#8C7A6B] dark:text-[#B8A89A] max-w-md mx-auto mb-2.5">Nikmati kelembutan Salt Bread dan aneka pastry olahan bahan premium pilihan fresh setiap hari.</p>
+  <section class="bg-[#F3ECE0] dark:bg-[#261F1B] py-4 px-4 text-center border-b border-[#E6DFD5] dark:border-[#3D322C] transition-colors">
+    <h2 class="font-serif-custom text-2xl sm:text-3xl font-bold text-[#3D2E24] dark:text-[#F3ECE0] mb-0.5">Daily Dough</h2>
+    <p class="text-xs sm:text-sm text-[#6E5D4F] dark:text-[#D9CEC1] max-w-md mx-auto italic font-serif-custom mb-1.5">"A Little Joy in Every Bite"</p>
+    <p class="text-[11px] sm:text-xs text-[#8C7A6B] dark:text-[#B8A89A] max-w-md mx-auto mb-2">Nikmati kelembutan Salt Bread dan aneka pastry olahan bahan premium pilihan fresh setiap hari.</p>
     
     <!-- BADGE INFO PRE ORDER / STATUS BUKA TUTUP -->
     <div id="storeStatusBadge" class="inline-flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-[#332A24] border border-[#D9CEC1] dark:border-[#4A3B32] px-3 py-1 rounded-full shadow-sm text-[11px] font-semibold text-[#5C4033] dark:text-[#EAE3D9]">
@@ -139,7 +139,7 @@
 
   <!-- Menu Grid -->
   <main id="mainContent" class="max-w-4xl mx-auto px-4 mt-3 flex-1 w-full pb-10 transition-all">
-    <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+    <div id="menuGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3">
       <p class="text-center text-sm text-[#8C7A6B] dark:text-[#B8A89A] py-10 col-span-full">Memuat katalog menu...</p>
     </div>
   </main>
@@ -287,6 +287,8 @@
     let searchQuery = "";
     let isDark = false;
     let isStoreOpen = true;
+    let loadFailed = false;
+    let pendingClearCart = false;
 
     function updateSliderUI() {
       const knob = document.getElementById("sliderKnob");
@@ -365,9 +367,8 @@
       }
     }
 
-    async function init() {
-      initDarkMode();
-      loadSavedCart();
+    async function loadData() {
+      loadFailed = false;
       try {
         const res = await fetch(APPS_SCRIPT_URL);
         const data = await res.json();
@@ -383,13 +384,36 @@
         }
       } catch (err) {
         console.error("Gagal mengambil data dari Google Sheets:", err);
+        loadFailed = true;
       }
       applyStoreStatusUI();
       renderCategories();
       renderMenu();
+    }
+
+    async function retryLoad() {
+      document.getElementById("menuGrid").innerHTML = `<p class="text-center text-sm text-[#8C7A6B] dark:text-[#B8A89A] py-10 col-span-full">Memuat katalog menu...</p>`;
+      await loadData();
+    }
+
+    async function init() {
+      initDarkMode();
+      loadSavedCart();
+      await loadData();
       renderCartBtn(false);
       enableMouseWheelScroll();
     }
+
+    // Keranjang baru dikosongkan setelah pembeli kembali ke halaman ini dari WhatsApp
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && pendingClearCart) {
+        pendingClearCart = false;
+        cart = [];
+        saveCart();
+        renderCartBtn(false);
+        renderMenu();
+      }
+    });
 
     function parsePrice(val) {
       if (typeof val === 'number') return val;
@@ -708,12 +732,13 @@
         console.error("Gagal kirim log pesanan:", e);
       }
 
-      cart = [];
-      saveCart();
-      renderCartBtn(false);
-      renderMenu();
-
-      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+      const waWindow = window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+      if (!waWindow) {
+        alert("WhatsApp tidak bisa dibuka otomatis. Izinkan pop-up untuk situs ini, atau hubungi kami di 085111637775. Keranjangmu masih tersimpan.");
+        return;
+      }
+      // Keranjang dikosongkan saat pembeli kembali ke halaman ini
+      pendingClearCart = true;
       closeCartModal();
     }
 
@@ -725,7 +750,10 @@
         
         let matchCat = false;
         // JIKA AWAL DIBUKA (Filter Menu disini) ATAU ⭐ Recommend, MAKA TAMPILKAN MENU RECOMMEND
-        if (selectedCategory === "Filter Menu disini" || selectedCategory === "⭐ Recommend") {
+        if (searchQuery.trim() !== "") {
+          // Saat mencari, cari di semua menu (tidak dibatasi kategori aktif)
+          matchCat = true;
+        } else if (selectedCategory === "Filter Menu disini" || selectedCategory === "⭐ Recommend") {
           matchCat = isRecommended(item);
         } else if (selectedCategory === "Semua") {
           matchCat = true;
@@ -733,9 +761,19 @@
           matchCat = category === selectedCategory;
         }
 
-        const matchSearch = name.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchSearch = name.toLowerCase().includes(searchQuery.trim().toLowerCase());
         return matchCat && matchSearch;
       });
+
+      if (loadFailed && menuItems.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 flex flex-col items-center gap-3">
+            <p class="text-sm font-bold text-[#3D2E24] dark:text-[#F3ECE0]">Menu gagal dimuat</p>
+            <p class="text-xs text-[#8C7A6B] dark:text-[#B8A89A]">Cek koneksi internetmu, lalu coba lagi.</p>
+            <button onclick="retryLoad()" class="bg-[#5C4033] dark:bg-[#D4A373] text-white dark:text-[#1E1815] px-4 py-2 rounded-full text-xs font-semibold">Coba lagi</button>
+          </div>`;
+        return;
+      }
 
       if (filtered.length === 0) {
         grid.innerHTML = `<p class="text-center text-sm text-[#8C7A6B] dark:text-[#B8A89A] py-10 col-span-full">Menu tidak ditemukan.</p>`;
@@ -755,39 +793,38 @@
         const itemQty = cartItem ? cartItem.qty : 0;
 
         return `
-          <div class="bg-white dark:bg-[#2A221E] rounded-2xl p-3.5 border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex gap-3.5 relative transition-colors">
-            <img 
-              src="${image}" 
-              alt="${displayName}" 
-              onclick="openImageModal('${id}')" 
-              class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-xl bg-gray-100 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity" 
-              title="Klik untuk lihat foto lebih jelas"
-            />
-            <div class="flex-1 flex flex-col justify-between">
+          <div class="bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex flex-col relative transition-colors">
+            <div class="relative">
+              <img 
+                src="${image}" 
+                alt="${displayName}" 
+                onclick="openImageModal('${id}')" 
+                class="w-full aspect-square object-cover bg-gray-100 cursor-pointer hover:opacity-90 transition-opacity" 
+                title="Klik untuk lihat foto lebih jelas"
+              />
+              <div class="absolute top-2 left-2 flex gap-1">
+                ${hasBadgeRec ? `<span class="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold shadow-sm">⭐ Best</span>` : ''}
+                ${isOut ? `<span class="text-[9px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded font-bold shadow-sm">Habis</span>` : ''}
+              </div>
+            </div>
+            <div class="p-3 flex flex-col flex-1 justify-between gap-2">
               <div>
-                <div class="flex justify-between items-start gap-1">
-                  <h3 class="font-bold text-[#3D2E24] dark:text-[#F3ECE0] text-sm sm:text-base leading-snug">${displayName}</h3>
-                  <div class="flex gap-1 flex-shrink-0">
-                    ${hasBadgeRec ? `<span class="text-[9px] bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-bold">⭐ Best</span>` : ''}
-                    ${isOut ? `<span class="text-[9px] bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-300 px-1.5 py-0.5 rounded font-bold">Habis</span>` : ''}
-                  </div>
-                </div>
+                <h3 class="font-bold text-[#3D2E24] dark:text-[#F3ECE0] text-sm leading-snug">${displayName}</h3>
                 <p class="text-[11px] text-[#7A695A] dark:text-[#B8A89A] mt-0.5">${item.KATEGORI || 'Pastry'}</p>
               </div>
-              <div class="flex items-center justify-between mt-2.5">
-                <span class="font-bold text-xs sm:text-sm text-[#5C4033] dark:text-[#D4A373]">Rp ${priceFormatted}</span>
-                
+              <div>
+                <span class="block font-bold text-sm text-[#5C4033] dark:text-[#D4A373] mb-2">Rp ${priceFormatted}</span>
                 ${
                   itemQty > 0
                     ? `
-                      <div class="flex items-center gap-1.5 bg-[#F3ECE0] dark:bg-[#382E28] rounded-xl px-2 py-1 shadow-sm">
-                        <button onclick="updateQty('${id}', -1)" class="w-6 h-6 flex items-center justify-center text-xs font-bold text-[#5C4033] dark:text-[#EAE3D9] bg-white dark:bg-[#2A221E] rounded-lg shadow-xs hover:bg-[#E6DFD5]">-</button>
-                        <span class="text-xs font-bold text-[#3D2E24] dark:text-[#F3ECE0] w-4 text-center">${itemQty}</span>
-                        <button onclick="updateQty('${id}', 1)" class="w-6 h-6 flex items-center justify-center text-xs font-bold text-[#5C4033] dark:text-[#EAE3D9] bg-white dark:bg-[#2A221E] rounded-lg shadow-xs hover:bg-[#E6DFD5]">+</button>
+                      <div class="flex items-center justify-between bg-[#F3ECE0] dark:bg-[#382E28] rounded-xl px-2 py-1 shadow-sm">
+                        <button onclick="updateQty('${id}', -1)" class="w-7 h-7 flex items-center justify-center text-sm font-bold text-[#5C4033] dark:text-[#EAE3D9] bg-white dark:bg-[#2A221E] rounded-lg shadow-xs hover:bg-[#E6DFD5]">-</button>
+                        <span class="text-xs font-bold text-[#3D2E24] dark:text-[#F3ECE0] text-center">${itemQty}</span>
+                        <button onclick="updateQty('${id}', 1)" class="w-7 h-7 flex items-center justify-center text-sm font-bold text-[#5C4033] dark:text-[#EAE3D9] bg-white dark:bg-[#2A221E] rounded-lg shadow-xs hover:bg-[#E6DFD5]">+</button>
                       </div>
                     `
                     : `
-                      <button onclick="addToCart('${id}')" class="bg-[#F3ECE0] dark:bg-[#382E28] text-[#5C4033] dark:text-[#EAE3D9] px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-[#E6DFD5] dark:hover:bg-[#4A3B32] transition-all shadow-sm">
+                      <button onclick="addToCart('${id}')" class="w-full bg-[#F3ECE0] dark:bg-[#382E28] text-[#5C4033] dark:text-[#EAE3D9] px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#E6DFD5] dark:hover:bg-[#4A3B32] transition-all shadow-sm">
                         + Keranjang
                       </button>
                     `
