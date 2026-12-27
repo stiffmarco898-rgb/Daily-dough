@@ -46,6 +46,22 @@
     .animate-modal-in {
       animation: modalScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* Efek Shimmer Skeleton Loading (Light & Dark Mode) */
+    @keyframes shimmerWave {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #EFE8DD 25%, #FAF7F2 50%, #EFE8DD 75%);
+      background-size: 200% 100%;
+      animation: shimmerWave 1.5s infinite linear;
+    }
+    .dark .skeleton-shimmer {
+      background: linear-gradient(90deg, #322822 25%, #41342C 50%, #322822 75%);
+      background-size: 200% 100%;
+      animation: shimmerWave 1.5s infinite linear;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col relative bg-[#FAF7F2] text-[#4A3B32] dark:bg-[#1E1815] dark:text-[#EAE3D9] transition-colors duration-300">
@@ -114,6 +130,7 @@
         onchange="selectCategory(this.value)"
         class="w-32 sm:w-44 px-3 py-2.5 rounded-full border border-[#D9CEC1] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] text-xs text-[#5C4033] dark:text-[#D4A373] font-semibold shadow-xs focus:outline-none focus:ring-2 focus:ring-[#8C7A6B] cursor-pointer"
       >
+        <option>Memuat...</option>
       </select>
     </div>
 
@@ -124,8 +141,29 @@
       </div>
     </div>
 
-    <!-- KATEGORI LINGKARAN OTOMATIS DARI FOTO PRODUK -->
-    <div id="categoryContainer" class="flex sm:flex-wrap gap-3 sm:gap-4 overflow-x-auto sm:overflow-x-visible mt-4 pb-1 no-scrollbar"></div>
+    <!-- KATEGORI LINGKARAN OTOMATIS (Skeleton awal saat loading) -->
+    <div id="categoryContainer" class="flex sm:flex-wrap gap-3 sm:gap-4 overflow-x-auto sm:overflow-x-visible mt-4 pb-1 no-scrollbar">
+      <div class="flex flex-col items-center gap-1.5 flex-shrink-0 w-16 sm:w-20">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full skeleton-shimmer"></div>
+        <div class="w-12 h-2.5 rounded-full skeleton-shimmer"></div>
+      </div>
+      <div class="flex flex-col items-center gap-1.5 flex-shrink-0 w-16 sm:w-20">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full skeleton-shimmer"></div>
+        <div class="w-10 h-2.5 rounded-full skeleton-shimmer"></div>
+      </div>
+      <div class="flex flex-col items-center gap-1.5 flex-shrink-0 w-16 sm:w-20">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full skeleton-shimmer"></div>
+        <div class="w-14 h-2.5 rounded-full skeleton-shimmer"></div>
+      </div>
+      <div class="flex flex-col items-center gap-1.5 flex-shrink-0 w-16 sm:w-20">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full skeleton-shimmer"></div>
+        <div class="w-12 h-2.5 rounded-full skeleton-shimmer"></div>
+      </div>
+      <div class="flex flex-col items-center gap-1.5 flex-shrink-0 w-16 sm:w-20">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full skeleton-shimmer"></div>
+        <div class="w-12 h-2.5 rounded-full skeleton-shimmer"></div>
+      </div>
+    </div>
 
     <!-- HEADER SEKSI KATALOG -->
     <div class="flex items-baseline justify-between mt-4 pt-3 border-t border-[#E6DFD5]/70 dark:border-[#3D322C]/70">
@@ -133,14 +171,69 @@
         <h2 id="activeSectionTitle" class="font-bold text-base sm:text-lg text-[#3D2E24] dark:text-[#F3ECE0]">⭐ Menu Rekomendasi</h2>
         <p class="text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] italic mt-0.5">💡 Tips: Klik foto produk untuk melihat foto lebih jelas.</p>
       </div>
-      <span id="menuCountLabel" class="text-xs font-semibold text-[#8C7A6B] dark:text-[#B8A89A] flex-shrink-0">0 Pilihan Menu</span>
+      <span id="menuCountLabel" class="text-xs font-semibold text-[#8C7A6B] dark:text-[#B8A89A] flex-shrink-0">
+        <span class="inline-block w-20 h-3.5 rounded-full skeleton-shimmer align-middle"></span>
+      </span>
     </div>
   </div>
 
-  <!-- Menu Grid -->
+  <!-- Menu Grid (Skeleton awal saat loading) -->
   <main id="mainContent" class="max-w-4xl mx-auto px-4 mt-3 flex-1 w-full pb-10 transition-all">
     <div id="menuGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3">
-      <p class="text-center text-sm text-[#8C7A6B] dark:text-[#B8A89A] py-10 col-span-full">Memuat katalog menu...</p>
+      <div class="bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex flex-col">
+        <div class="w-full aspect-square skeleton-shimmer"></div>
+        <div class="p-3 flex flex-col gap-2.5">
+          <div class="w-4/5 h-3.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-2/5 h-2.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/2 h-3.5 rounded-full skeleton-shimmer mt-1"></div>
+          <div class="w-full h-8 rounded-xl skeleton-shimmer"></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex flex-col">
+        <div class="w-full aspect-square skeleton-shimmer"></div>
+        <div class="p-3 flex flex-col gap-2.5">
+          <div class="w-3/4 h-3.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-2/5 h-2.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/2 h-3.5 rounded-full skeleton-shimmer mt-1"></div>
+          <div class="w-full h-8 rounded-xl skeleton-shimmer"></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex flex-col">
+        <div class="w-full aspect-square skeleton-shimmer"></div>
+        <div class="p-3 flex flex-col gap-2.5">
+          <div class="w-4/5 h-3.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/3 h-2.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/2 h-3.5 rounded-full skeleton-shimmer mt-1"></div>
+          <div class="w-full h-8 rounded-xl skeleton-shimmer"></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex flex-col">
+        <div class="w-full aspect-square skeleton-shimmer"></div>
+        <div class="p-3 flex flex-col gap-2.5">
+          <div class="w-2/3 h-3.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-2/5 h-2.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/2 h-3.5 rounded-full skeleton-shimmer mt-1"></div>
+          <div class="w-full h-8 rounded-xl skeleton-shimmer"></div>
+        </div>
+      </div>
+      <div class="hidden md:flex bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex-col">
+        <div class="w-full aspect-square skeleton-shimmer"></div>
+        <div class="p-3 flex flex-col gap-2.5">
+          <div class="w-4/5 h-3.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-2/5 h-2.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/2 h-3.5 rounded-full skeleton-shimmer mt-1"></div>
+          <div class="w-full h-8 rounded-xl skeleton-shimmer"></div>
+        </div>
+      </div>
+      <div class="hidden md:flex bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex-col">
+        <div class="w-full aspect-square skeleton-shimmer"></div>
+        <div class="p-3 flex flex-col gap-2.5">
+          <div class="w-3/4 h-3.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/3 h-2.5 rounded-full skeleton-shimmer"></div>
+          <div class="w-1/2 h-3.5 rounded-full skeleton-shimmer mt-1"></div>
+          <div class="w-full h-8 rounded-xl skeleton-shimmer"></div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -354,6 +447,29 @@
     let loadFailed = false;
     let pendingClearCart = false;
 
+    function getSkeletonMenuHTML() {
+      return Array.from({ length: 6 }, (_, idx) => `
+        <div class="${idx >= 4 ? 'hidden md:flex' : 'flex'} bg-white dark:bg-[#2A221E] rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm flex-col">
+          <div class="w-full aspect-square skeleton-shimmer"></div>
+          <div class="p-3 flex flex-col gap-2.5">
+            <div class="w-4/5 h-3.5 rounded-full skeleton-shimmer"></div>
+            <div class="w-2/5 h-2.5 rounded-full skeleton-shimmer"></div>
+            <div class="w-1/2 h-3.5 rounded-full skeleton-shimmer mt-1"></div>
+            <div class="w-full h-8 rounded-xl skeleton-shimmer"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function getSkeletonCategoriesHTML() {
+      return Array.from({ length: 5 }, () => `
+        <div class="flex flex-col items-center gap-1.5 flex-shrink-0 w-16 sm:w-20">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full skeleton-shimmer"></div>
+          <div class="w-12 h-2.5 rounded-full skeleton-shimmer"></div>
+        </div>
+      `).join("");
+    }
+
     function updateSliderUI() {
       const knob = document.getElementById("sliderKnob");
       const knobIcon = document.getElementById("knobIcon");
@@ -381,7 +497,7 @@
       isDark = !isDark;
       localStorage.setItem("daily_dough_theme", isDark ? "dark" : "light");
       updateSliderUI();
-      renderCategories();
+      if (menuItems.length > 0) renderCategories();
     }
 
     function loadSavedCart() {
@@ -485,7 +601,9 @@
     }
 
     async function retryLoad() {
-      document.getElementById("menuGrid").innerHTML = `<p class="text-center text-sm text-[#8C7A6B] dark:text-[#B8A89A] py-10 col-span-full">Memuat katalog menu...</p>`;
+      document.getElementById("categoryContainer").innerHTML = getSkeletonCategoriesHTML();
+      document.getElementById("menuGrid").innerHTML = getSkeletonMenuHTML();
+      document.getElementById("menuCountLabel").innerHTML = `<span class="inline-block w-20 h-3.5 rounded-full skeleton-shimmer align-middle"></span>`;
       await loadData();
     }
 
@@ -563,14 +681,12 @@
       document.getElementById("imageOverlay").style.display = "none";
     }
 
-    // Ambil foto produk perwakilan otomatis untuk masing-masing kategori lingkaran
     function getCategoryThumbUrl(cat) {
       const itemsInCat = menuItems.filter(i => (i.KATEGORI || i.category) === cat);
       const bestInCat = itemsInCat.find(i => isRecommended(i)) || itemsInCat[0];
       return bestInCat ? getPhotoUrl(bestInCat) : "";
     }
 
-    // Render kolase grid 2x2 dari 4 kategori pertama untuk lingkaran kategori "Semua"
     function buildAllCategoryCollage(dynamicCats) {
       const sampleThumbs = dynamicCats
         .slice(0, 4)
@@ -602,7 +718,6 @@
       const dynamicCats = [...new Set(menuItems.map(i => i.KATEGORI || i.category).filter(Boolean))];
       const cats = ["⭐ Recommend", "Semua", ...dynamicCats];
       
-      // 1. Render Kategori Lingkaran
       const container = document.getElementById("categoryContainer");
       container.innerHTML = cats.map(cat => {
         const isSelected = selectedCategory === cat;
@@ -645,7 +760,6 @@
         `;
       }).join("");
 
-      // 2. Render Dropdown Filter di Samping Search
       const selectEl = document.getElementById("categorySelect");
       if (selectEl) {
         selectEl.innerHTML = cats.map(cat => `
@@ -808,7 +922,6 @@
       totalPriceContainer.innerText = `Rp ${total.toLocaleString('id-ID')}`;
     }
 
-    // STEP 1 CHECKOUT: Validasi & Tampilkan Modal "Periksa Pesanan"
     function openOrderReceiptModal() {
       if (!isStoreOpen) {
         alert("Maaf, pemesanan Open PO sedang ditutup sementara. Ingin pesan? Bisa hubungi kami di WhatsApp 085111637775.");
@@ -872,7 +985,6 @@
       closeCartModal();
     }
 
-    // STEP 2 CHECKOUT: Kirim ke Order_Log, Notif Telegram, & Buka WhatsApp setelah konfirmasi
     function confirmAndSendOrder() {
       if (!isStoreOpen || cart.length === 0) return;
 
