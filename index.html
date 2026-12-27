@@ -50,21 +50,20 @@
 </head>
 <body class="min-h-screen flex flex-col relative bg-[#FAF7F2] text-[#4A3B32] dark:bg-[#1E1815] dark:text-[#EAE3D9] transition-colors duration-300">
 
-  <!-- TOP STATUS BAR (Pengganti Hero Banner Status) -->
+  <!-- TOP STATUS BAR -->
   <div id="topStatusBar" class="bg-[#5C4033] dark:bg-[#332720] text-[#FFFDF9] dark:text-[#F3ECE0] text-[11px] font-medium py-1.5 px-4 text-center transition-colors">
     <span>⏳ Sistem Pre-Order • PO 2–3 Hari setelah Invoice dikirim</span>
   </div>
 
-  <!-- HEADER RINGKAS -->
+  <!-- HEADER (Ori) -->
   <header class="bg-[#FFFDF9] dark:bg-[#2A221E] border-b border-[#E6DFD5] dark:border-[#3D322C] sticky top-0 z-20 shadow-sm transition-colors">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <p class="text-[10px] text-[#8C7A6B] dark:text-[#B8A89A] font-medium leading-none mb-0.5">Fresh Baked Pastry & Bread</p>
-        <h1 class="font-serif-custom text-xl sm:text-2xl font-bold text-[#3D2E24] dark:text-[#F3ECE0] leading-tight truncate">Daily Dough</h1>
-        <p class="text-[10px] sm:text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] italic font-serif-custom leading-tight">A Little Joy in Every Bite</p>
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="font-serif-custom text-xl sm:text-2xl font-bold text-[#3D2E24] dark:text-[#F3ECE0]">Daily Dough</h1>
+        <p class="text-[10px] sm:text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] italic font-serif-custom">A Little Joy in Every Bite</p>
       </div>
       
-      <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3">
         <!-- Switch Slider Dark Mode -->
         <button 
           onclick="toggleDarkMode()" 
@@ -128,7 +127,7 @@
     <!-- KATEGORI LINGKARAN OTOMATIS DARI FOTO PRODUK -->
     <div id="categoryContainer" class="flex sm:flex-wrap gap-3 sm:gap-4 overflow-x-auto sm:overflow-x-visible mt-4 pb-1 no-scrollbar"></div>
 
-    <!-- HEADER SEKSI KATALOG (Judul Kategori Aktif + Jumlah Pilihan Menu) -->
+    <!-- HEADER SEKSI KATALOG -->
     <div class="flex items-baseline justify-between mt-4 pt-3 border-t border-[#E6DFD5]/70 dark:border-[#3D322C]/70">
       <div>
         <h2 id="activeSectionTitle" class="font-bold text-base sm:text-lg text-[#3D2E24] dark:text-[#F3ECE0]">⭐ Menu Rekomendasi</h2>
@@ -273,7 +272,7 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI STRUK PESANAN (Sebelum Kirim ke Order_Log, Telegram, & WhatsApp) -->
+  <!-- MODAL KONFIRMASI STRUK PESANAN -->
   <div id="receiptOverlay" style="display:none;" onclick="closeOrderReceiptModal()" class="fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-[#FFFDF9] dark:bg-[#2A221E] w-full max-w-md rounded-3xl shadow-2xl border border-[#E6DFD5] dark:border-[#3D322C] overflow-hidden animate-modal-in flex flex-col max-h-[90vh]">
       
@@ -289,7 +288,6 @@
       <!-- Isi Kartu Struk Digital -->
       <div class="px-5 py-2 overflow-y-auto flex-1">
         <div class="bg-[#FAF7F2] dark:bg-[#1E1815] border border-[#E6DFD5] dark:border-[#3D322C] rounded-2xl p-4 shadow-inner">
-          <!-- Judul Struk -->
           <div class="text-center pb-3 border-b border-dashed border-[#D9CEC1] dark:border-[#3D322C]">
             <span class="inline-block bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-wider uppercase mb-1.5">Pratinjau Pesanan</span>
             <h4 class="font-serif-custom font-bold text-base text-[#3D2E24] dark:text-[#F3ECE0] tracking-wide">DAILY DOUGH</h4>
@@ -499,7 +497,6 @@
       enableMouseWheelScroll();
     }
 
-    // Keranjang dikosongkan setelah pembeli kembali ke halaman ini dari WhatsApp
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && pendingClearCart) {
         pendingClearCart = false;
@@ -568,31 +565,60 @@
 
     // Ambil foto produk perwakilan otomatis untuk masing-masing kategori lingkaran
     function getCategoryThumbUrl(cat) {
-      if (cat === "Semua") {
-        const firstRec = menuItems.find(i => isRecommended(i)) || menuItems[0];
-        return firstRec ? getPhotoUrl(firstRec) : "";
-      }
       const itemsInCat = menuItems.filter(i => (i.KATEGORI || i.category) === cat);
       const bestInCat = itemsInCat.find(i => isRecommended(i)) || itemsInCat[0];
       return bestInCat ? getPhotoUrl(bestInCat) : "";
+    }
+
+    // Render kolase grid 2x2 dari 4 kategori pertama untuk lingkaran kategori "Semua"
+    function buildAllCategoryCollage(dynamicCats) {
+      const sampleThumbs = dynamicCats
+        .slice(0, 4)
+        .map(c => getCategoryThumbUrl(c))
+        .filter(Boolean);
+
+      if (sampleThumbs.length >= 2) {
+        while (sampleThumbs.length < 4) {
+          sampleThumbs.push(sampleThumbs[sampleThumbs.length % sampleThumbs.length]);
+        }
+        return `
+          <div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-[1.5px] bg-[#E6DFD5] dark:bg-[#3D322C]">
+            ${sampleThumbs.slice(0, 4).map(url => `<img src="${url}" alt="Semua Menu" class="w-full h-full object-cover" />`).join("")}
+          </div>
+        `;
+      }
+
+      return `
+        <svg class="w-6 h-6 text-[#5C4033] dark:text-[#D4A373]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      `;
     }
 
     function renderCategories() {
       const dynamicCats = [...new Set(menuItems.map(i => i.KATEGORI || i.category).filter(Boolean))];
       const cats = ["⭐ Recommend", "Semua", ...dynamicCats];
       
-      // 1. Render Kategori Lingkaran dengan Foto Produk Otomatis
+      // 1. Render Kategori Lingkaran
       const container = document.getElementById("categoryContainer");
       container.innerHTML = cats.map(cat => {
         const isSelected = selectedCategory === cat;
         const label = cat === "⭐ Recommend" ? "Recommend" : cat;
-        const thumbUrl = cat === "⭐ Recommend" ? "" : getCategoryThumbUrl(cat);
 
-        const circleVisual = cat === "⭐ Recommend"
-          ? `<span class="text-xl sm:text-2xl">⭐</span>`
-          : (thumbUrl
-              ? `<img src="${thumbUrl}" alt="${label}" class="w-full h-full object-cover" />`
-              : `<span class="text-lg">🥐</span>`);
+        let circleVisual = "";
+        if (cat === "⭐ Recommend") {
+          circleVisual = `<span class="text-xl sm:text-2xl">⭐</span>`;
+        } else if (cat === "Semua") {
+          circleVisual = buildAllCategoryCollage(dynamicCats);
+        } else {
+          const thumbUrl = getCategoryThumbUrl(cat);
+          circleVisual = thumbUrl
+            ? `<img src="${thumbUrl}" alt="${label}" class="w-full h-full object-cover" />`
+            : `<svg class="w-6 h-6 text-[#5C4033] dark:text-[#D4A373]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`;
+        }
 
         return `
           <button 
@@ -805,7 +831,6 @@
         return;
       }
 
-      // Isi data ke Kartu Struk
       document.getElementById("receiptCustomerName").innerText = name;
       const noteRow = document.getElementById("receiptNoteRow");
       const noteEl = document.getElementById("receiptCustomerNote");
@@ -882,7 +907,6 @@
         text += `\n*Catatan Pemesan:* ${note}`;
       }
 
-      // Kirim notifikasi ke Telegram + catat ke Google Sheets (Order_Log)
       try {
         fetch(APPS_SCRIPT_URL, {
           method: "POST",
@@ -934,7 +958,6 @@
         return matchCat && matchSearch;
       });
 
-      // Update judul seksi & jumlah menu dinamis
       if (sectionTitleEl) {
         if (searchQuery.trim() !== "") {
           sectionTitleEl.innerText = `Hasil Pencarian "${searchQuery.trim()}"`;
