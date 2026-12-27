@@ -20,17 +20,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Efek Animasi Membal Tombol */
-    @keyframes btnPop {
-      0% { transform: scale(1); }
-      40% { transform: scale(0.9); }
-      70% { transform: scale(1.08); }
-      100% { transform: scale(1); }
-    }
-    .animate-pop {
-      animation: btnPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
     /* Efek Animasi Bounce Tombol Keranjang Header */
     @keyframes cartBounce {
       0%, 100% { transform: translateY(0); }
@@ -48,30 +37,42 @@
     .animate-slide-up {
       animation: slideUpBar 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* Animasi Pop Modal Struk */
+    @keyframes modalScaleIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-modal-in {
+      animation: modalScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col relative bg-[#FAF7F2] text-[#4A3B32] dark:bg-[#1E1815] dark:text-[#EAE3D9] transition-colors duration-300">
 
-  <!-- Header -->
-  <header class="bg-[#FFFDF9] dark:bg-[#2A221E] border-b border-[#E6DFD5] dark:border-[#3D322C] sticky top-0 z-10 shadow-sm transition-colors">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
-        <h1 class="font-serif-custom text-xl sm:text-2xl font-bold text-[#3D2E24] dark:text-[#F3ECE0]">Daily Dough</h1>
-        <p class="text-[10px] sm:text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] italic font-serif-custom">A Little Joy in Every Bite</p>
+  <!-- TOP STATUS BAR (Pengganti Hero Banner Status) -->
+  <div id="topStatusBar" class="bg-[#5C4033] dark:bg-[#332720] text-[#FFFDF9] dark:text-[#F3ECE0] text-[11px] font-medium py-1.5 px-4 text-center transition-colors">
+    <span>⏳ Sistem Pre-Order • PO 2–3 Hari setelah Invoice dikirim</span>
+  </div>
+
+  <!-- HEADER RINGKAS -->
+  <header class="bg-[#FFFDF9] dark:bg-[#2A221E] border-b border-[#E6DFD5] dark:border-[#3D322C] sticky top-0 z-20 shadow-sm transition-colors">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <p class="text-[10px] text-[#8C7A6B] dark:text-[#B8A89A] font-medium leading-none mb-0.5">Fresh Baked Pastry & Bread</p>
+        <h1 class="font-serif-custom text-xl sm:text-2xl font-bold text-[#3D2E24] dark:text-[#F3ECE0] leading-tight truncate">Daily Dough</h1>
+        <p class="text-[10px] sm:text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] italic font-serif-custom leading-tight">A Little Joy in Every Bite</p>
       </div>
       
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Switch Slider Dark Mode Keren -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <!-- Switch Slider Dark Mode -->
         <button 
           onclick="toggleDarkMode()" 
           aria-label="Toggle Dark Mode"
           class="relative w-12 sm:w-14 h-6 sm:h-7 rounded-full bg-[#E6DFD5] dark:bg-[#3D322C] p-1 transition-colors duration-300 flex items-center shadow-inner cursor-pointer flex-shrink-0"
         >
-          <!-- Ikon Kiri & Kanan -->
           <span class="absolute left-1 sm:left-1.5 text-[9px] sm:text-[10px]">☀️</span>
           <span class="absolute right-1 sm:right-1.5 text-[9px] sm:text-[10px]">🌙</span>
-
-          <!-- Lingkaran Membal (Slider Knob) -->
           <div 
             id="sliderKnob"
             class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white dark:bg-[#D4A373] shadow-md transform transition-transform duration-300 flex items-center justify-center text-[9px] sm:text-[10px] z-10 translate-x-0 dark:translate-x-6 sm:dark:translate-x-7"
@@ -94,47 +95,47 @@
     </div>
   </header>
 
-  <!-- Hero Banner -->
-  <section class="bg-[#F3ECE0] dark:bg-[#261F1B] py-4 px-4 text-center border-b border-[#E6DFD5] dark:border-[#3D322C] transition-colors">
-    <h2 class="font-serif-custom text-2xl sm:text-3xl font-bold text-[#3D2E24] dark:text-[#F3ECE0] mb-0.5">Daily Dough</h2>
-    <p class="text-xs sm:text-sm text-[#6E5D4F] dark:text-[#D9CEC1] max-w-md mx-auto italic font-serif-custom mb-1.5">"A Little Joy in Every Bite"</p>
-    <p class="text-[11px] sm:text-xs text-[#8C7A6B] dark:text-[#B8A89A] max-w-md mx-auto mb-2">Nikmati kelembutan Salt Bread dan aneka pastry olahan bahan premium pilihan fresh setiap hari.</p>
-    
-    <!-- BADGE INFO PRE ORDER / STATUS BUKA TUTUP -->
-    <div id="storeStatusBadge" class="inline-flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-[#332A24] border border-[#D9CEC1] dark:border-[#4A3B32] px-3 py-1 rounded-full shadow-sm text-[11px] font-semibold text-[#5C4033] dark:text-[#EAE3D9]">
-      <span>⏳</span> Sistem Pre-Order (PO 2-3 Hari setelah Invoice dikirim)
-    </div>
-  </section>
-
-  <!-- Filter & Search -->
+  <!-- SEARCH, BANNER AUTO-HIDE, & KATEGORI LINGKARAN -->
   <div class="max-w-4xl mx-auto px-4 mt-4 w-full">
+    <!-- Search Bar + Dropdown Filter -->
     <div class="flex gap-2">
-      <!-- Input Search -->
-      <input 
-        type="text" 
-        id="searchInput" 
-        placeholder="Lagi pengen makan apa..." 
-        oninput="handleSearch()"
-        class="flex-1 p-2.5 rounded-xl border border-[#D9CEC1] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] text-xs sm:text-sm text-[#3D2E24] dark:text-[#EAE3D9] focus:outline-none focus:ring-2 focus:ring-[#8C7A6B]"
-      />
+      <div class="relative flex-1">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[#8C7A6B]">🔍</span>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Lagi pengen makan apa..." 
+          oninput="handleSearch()"
+          class="w-full pl-9 pr-3 py-2.5 rounded-full border border-[#D9CEC1] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] text-xs sm:text-sm text-[#3D2E24] dark:text-[#EAE3D9] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#8C7A6B]"
+        />
+      </div>
 
-      <!-- Dropdown Filter Kategori -->
       <select 
         id="categorySelect" 
         onchange="selectCategory(this.value)"
-        class="w-36 sm:w-48 p-2.5 rounded-xl border border-[#D9CEC1] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] text-xs text-[#5C4033] dark:text-[#D4A373] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8C7A6B] cursor-pointer"
+        class="w-32 sm:w-44 px-3 py-2.5 rounded-full border border-[#D9CEC1] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] text-xs text-[#5C4033] dark:text-[#D4A373] font-semibold shadow-xs focus:outline-none focus:ring-2 focus:ring-[#8C7A6B] cursor-pointer"
       >
-        <!-- Di-render dinamis oleh JavaScript -->
       </select>
     </div>
 
-    <!-- Category Pills Chips -->
-    <div id="categoryContainer" class="flex sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-x-visible mt-3 pb-1 no-scrollbar"></div>
+    <!-- BANNER PROMO AUTO-HIDE (Otomatis muncul jika sel Setting!B2 diisi URL gambar) -->
+    <div id="promoBannerWrapper" style="display:none;" class="mt-4">
+      <div class="w-full rounded-2xl overflow-hidden border border-[#E6DFD5] dark:border-[#3D322C] shadow-sm bg-[#F3ECE0] dark:bg-[#2A221E]">
+        <img id="promoBannerImg" src="" alt="Promo Daily Dough" class="w-full max-h-44 sm:max-h-56 object-cover block" />
+      </div>
+    </div>
 
-    <!-- NOTE PETUNJUK KLIK FOTO DI ATAS KATALOG MENU -->
-    <p class="text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] mt-2.5 italic flex items-center gap-1">
-      💡 <span><em>Tips:</em> Klik foto produk untuk melihat foto lebih jelas.</span>
-    </p>
+    <!-- KATEGORI LINGKARAN OTOMATIS DARI FOTO PRODUK -->
+    <div id="categoryContainer" class="flex sm:flex-wrap gap-3 sm:gap-4 overflow-x-auto sm:overflow-x-visible mt-4 pb-1 no-scrollbar"></div>
+
+    <!-- HEADER SEKSI KATALOG (Judul Kategori Aktif + Jumlah Pilihan Menu) -->
+    <div class="flex items-baseline justify-between mt-4 pt-3 border-t border-[#E6DFD5]/70 dark:border-[#3D322C]/70">
+      <div>
+        <h2 id="activeSectionTitle" class="font-bold text-base sm:text-lg text-[#3D2E24] dark:text-[#F3ECE0]">⭐ Menu Rekomendasi</h2>
+        <p class="text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] italic mt-0.5">💡 Tips: Klik foto produk untuk melihat foto lebih jelas.</p>
+      </div>
+      <span id="menuCountLabel" class="text-xs font-semibold text-[#8C7A6B] dark:text-[#B8A89A] flex-shrink-0">0 Pilihan Menu</span>
+    </div>
   </div>
 
   <!-- Menu Grid -->
@@ -147,7 +148,6 @@
   <!-- FOOTER -->
   <footer id="pageFooter" class="bg-[#FFFDF9] dark:bg-[#2A221E] border-t border-[#E6DFD5] dark:border-[#3D322C] mt-auto py-6 px-4 text-center transition-all">
     <div class="max-w-4xl mx-auto flex flex-col items-center gap-2">
-      <!-- Link Instagram -->
       <a 
         href="https://instagram.com/dailydough_in" 
         target="_blank" 
@@ -159,20 +159,16 @@
         </svg>
         <span>@dailydough_in</span>
       </a>
-      
-      <!-- Copyright -->
       <p class="text-xs font-medium text-[#7A695A] dark:text-[#B8A89A]">
         Copyright © 2026 Daily Dough. All rights reserved.
       </p>
-
-      <!-- Creator Credit (Subtle, Opacity 22%) -->
       <p class="text-[10px] text-[#7A695A] dark:text-[#B8A89A] opacity-[0.22] font-medium tracking-wide">
         Crafted by Sheriff-
       </p>
     </div>
   </footer>
 
-  <!-- STICKY FLOATING BOTTOM CART BAR (Gaya ShopeeFood) -->
+  <!-- STICKY FLOATING BOTTOM CART BAR -->
   <div id="floatingCartBar" style="display:none;" class="fixed bottom-4 left-0 right-0 z-30 px-4 pointer-events-none">
     <div 
       onclick="openCartModal()"
@@ -204,7 +200,7 @@
   </div>
 
   <!-- OVERLAY & MODAL KERANJANG -->
-  <div id="cartOverlay" style="display:none;" class="fixed inset-0 bg-black/50 z-50 justify-end">
+  <div id="cartOverlay" style="display:none;" class="fixed inset-0 bg-black/50 z-40 justify-end">
     <div class="bg-[#FAF7F2] dark:bg-[#1E1815] w-full max-w-md h-full flex flex-col shadow-2xl ml-auto">
       <!-- Header Pop-up -->
       <div class="p-4 bg-[#FFFDF9] dark:bg-[#2A221E] border-b border-[#E6DFD5] dark:border-[#3D322C] flex justify-between items-center">
@@ -223,7 +219,7 @@
           <div>
             <h5 class="text-xs font-bold text-red-700 dark:text-red-300">Open PO Sedang Ditutup</h5>
             <p class="text-[11px] text-red-600 dark:text-red-200/90 leading-relaxed mt-0.5">
-              Kamu tetap bisa menyimpan menu di keranjang. Cek jadwal open PO berikutnya di WhatsApp <a href="https://wa.me/6285111637775" target="_blank" class="underline font-bold">085111637775</a>.
+              Kamu tetap bisa menyimpan menu di keranjang. Ingin pesan? Bisa hubungi kami di WhatsApp <a href="https://wa.me/6285111637775" target="_blank" class="underline font-bold">085111637775</a>.
             </p>
           </div>
         </div>
@@ -236,7 +232,7 @@
           <span class="text-base">📅</span>
           <div>
             <h5 class="text-xs font-bold text-[#5C4033] dark:text-[#D4A373]">Informasi Pre-Order (PO)</h5>
-            <p class="text-[11px] text-[#7A695A] dark:text-[#B8A89A] leading-relaxed mt-0.5">Estimasi pengerjaan <strong>2-3 hari</strong> terhitung setelah Invoice dikirim.</p>
+            <p class="text-[11px] text-[#7A695A] dark:text-[#B8A89A] leading-relaxed mt-0.5">Estimasi pengerjaan <strong>2–3 hari</strong> terhitung setelah Invoice dikirim.</p>
           </div>
         </div>
 
@@ -270,9 +266,79 @@
           <span class="text-sm text-[#7A695A] dark:text-[#B8A89A] font-medium">Total Estimasi</span>
           <span id="cartTotalPrice" class="text-lg font-bold text-[#5C4033] dark:text-[#D4A373]">Rp 0</span>
         </div>
-        <button id="checkoutWaBtn" onclick="sendCartWA()" class="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#1EBE57] transition-all flex items-center justify-center gap-2">
-          💬 Pesan via WhatsApp
+        <button id="checkoutWaBtn" onclick="openOrderReceiptModal()" class="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#1EBE57] transition-all flex items-center justify-center gap-2">
+          🧾 Periksa Pesanan
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI STRUK PESANAN (Sebelum Kirim ke Order_Log, Telegram, & WhatsApp) -->
+  <div id="receiptOverlay" style="display:none;" onclick="closeOrderReceiptModal()" class="fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-[#FFFDF9] dark:bg-[#2A221E] w-full max-w-md rounded-3xl shadow-2xl border border-[#E6DFD5] dark:border-[#3D322C] overflow-hidden animate-modal-in flex flex-col max-h-[90vh]">
+      
+      <!-- Header Modal Struk -->
+      <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-lg text-[#3D2E24] dark:text-[#F3ECE0] leading-tight">Periksa Struk Pesanan</h3>
+          <p class="text-xs text-[#8C7A6B] dark:text-[#B8A89A] mt-0.5">Pastikan menu & data Anda sudah benar sebelum dikirim</p>
+        </div>
+        <button onclick="closeOrderReceiptModal()" class="w-8 h-8 rounded-full bg-[#F3ECE0] dark:bg-[#382E28] text-[#5C4033] dark:text-[#EAE3D9] flex items-center justify-center text-sm font-bold hover:opacity-80 flex-shrink-0">✕</button>
+      </div>
+
+      <!-- Isi Kartu Struk Digital -->
+      <div class="px-5 py-2 overflow-y-auto flex-1">
+        <div class="bg-[#FAF7F2] dark:bg-[#1E1815] border border-[#E6DFD5] dark:border-[#3D322C] rounded-2xl p-4 shadow-inner">
+          <!-- Judul Struk -->
+          <div class="text-center pb-3 border-b border-dashed border-[#D9CEC1] dark:border-[#3D322C]">
+            <span class="inline-block bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-wider uppercase mb-1.5">Pratinjau Pesanan</span>
+            <h4 class="font-serif-custom font-bold text-base text-[#3D2E24] dark:text-[#F3ECE0] tracking-wide">DAILY DOUGH</h4>
+            <p class="text-[11px] text-[#8C7A6B] dark:text-[#B8A89A] mt-0.5">Sistem Pre-Order • Estimasi 2–3 Hari setelah Invoice</p>
+          </div>
+
+          <!-- Detail Pemesan -->
+          <div class="py-3 border-b border-dashed border-[#D9CEC1] dark:border-[#3D322C] flex flex-col gap-1.5 text-xs">
+            <div class="flex justify-between gap-2">
+              <span class="text-[#8C7A6B] dark:text-[#B8A89A]">Pemesan</span>
+              <span id="receiptCustomerName" class="font-bold text-[#3D2E24] dark:text-[#F3ECE0] text-right">-</span>
+            </div>
+            <div id="receiptNoteRow" class="flex justify-between gap-2">
+              <span class="text-[#8C7A6B] dark:text-[#B8A89A] flex-shrink-0">Catatan</span>
+              <span id="receiptCustomerNote" class="font-semibold text-[#5C4033] dark:text-[#D4A373] text-right">-</span>
+            </div>
+          </div>
+
+          <!-- Rincian Menu -->
+          <div class="py-3 border-b border-dashed border-[#D9CEC1] dark:border-[#3D322C]">
+            <p id="receiptItemHeader" class="text-[10px] font-bold uppercase tracking-wider text-[#8C7A6B] dark:text-[#B8A89A] mb-2">Rincian Pesanan (0 Item)</p>
+            <div id="receiptItemsList" class="flex flex-col gap-2.5"></div>
+          </div>
+
+          <!-- Total Estimasi -->
+          <div class="pt-3 flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-[#3D2E24] dark:text-[#F3ECE0]">Total Estimasi</span>
+            <span id="receiptTotalPrice" class="text-base sm:text-lg font-bold text-[#5C4033] dark:text-[#D4A373]">Rp 0</span>
+          </div>
+
+          <p class="text-[10px] text-center text-[#8C7A6B] dark:text-[#B8A89A] mt-3 leading-relaxed">
+            Pesanan baru dicatat & diteruskan ke WhatsApp setelah Anda menekan <strong>Ya, Kirim Sekarang</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Tombol Aksi -->
+      <div class="p-5 pt-3 flex flex-col gap-2">
+        <button onclick="confirmAndSendOrder()" class="w-full bg-[#25D366] hover:bg-[#1EBE57] text-white py-3 rounded-full font-bold text-sm shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+          Ya, Kirim Sekarang <span>→</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeOrderReceiptModal()" class="py-2.5 px-3 rounded-full border border-[#D9CEC1] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] text-xs font-bold text-[#3D2E24] dark:text-[#F3ECE0] hover:bg-[#F3ECE0] dark:hover:bg-[#382E28] transition-colors cursor-pointer">
+            Ubah Lagi
+          </button>
+          <button onclick="editMenuFromReceipt()" class="py-2.5 px-3 rounded-full border border-[#D9CEC1] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] text-xs font-bold text-[#8C7A6B] dark:text-[#D4A373] hover:bg-[#F3ECE0] dark:hover:bg-[#382E28] transition-colors cursor-pointer">
+            Ubah Menu
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -283,7 +349,7 @@
 
     let menuItems = [];
     let cart = [];
-    let selectedCategory = "Filter Menu disini";
+    let selectedCategory = "⭐ Recommend";
     let searchQuery = "";
     let isDark = false;
     let isStoreOpen = true;
@@ -337,26 +403,53 @@
       }
     }
 
+    function formatDirectDriveUrl(rawUrl) {
+      if (!rawUrl) return "";
+      let cleanUrl = String(rawUrl).trim().split('/view')[0].split('?')[0];
+      if (cleanUrl.includes("drive.google.com/file/d/")) {
+        const match = cleanUrl.match(/\/d\/([^\/]+)/);
+        if (match && match[1]) {
+          return `https://lh3.googleusercontent.com/d/${match[1]}`;
+        }
+      }
+      return String(rawUrl).trim();
+    }
+
+    function applyBannerUI(bannerUrl) {
+      const wrapper = document.getElementById("promoBannerWrapper");
+      const img = document.getElementById("promoBannerImg");
+      if (!wrapper || !img) return;
+
+      const formatted = formatDirectDriveUrl(bannerUrl);
+      if (formatted && (formatted.startsWith("http://") || formatted.startsWith("https://"))) {
+        img.src = formatted;
+        img.onerror = () => { wrapper.style.display = "none"; };
+        wrapper.style.display = "block";
+      } else {
+        wrapper.style.display = "none";
+      }
+    }
+
     function applyStoreStatusUI() {
-      const badge = document.getElementById("storeStatusBadge");
+      const topBar = document.getElementById("topStatusBar");
       const checkoutBtn = document.getElementById("checkoutWaBtn");
       const closedBanner = document.getElementById("closedOrderBanner");
 
       if (isStoreOpen) {
-        if (badge) {
-          badge.className = "inline-flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-[#332A24] border border-[#D9CEC1] dark:border-[#4A3B32] px-3 py-1 rounded-full shadow-sm text-[11px] font-semibold text-[#5C4033] dark:text-[#EAE3D9]";
-          badge.innerHTML = `<span>⏳</span> Sistem Pre-Order (PO 2-3 Hari setelah Invoice dikirim)`;
+        if (topBar) {
+          topBar.className = "bg-[#5C4033] dark:bg-[#332720] text-[#FFFDF9] dark:text-[#F3ECE0] text-[11px] font-medium py-1.5 px-4 text-center transition-colors";
+          topBar.innerHTML = `<span>⏳ Sistem Pre-Order • PO 2–3 Hari setelah Invoice dikirim</span>`;
         }
         if (closedBanner) closedBanner.style.display = "none";
         if (checkoutBtn) {
           checkoutBtn.disabled = false;
           checkoutBtn.className = "w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#1EBE57] transition-all flex items-center justify-center gap-2 cursor-pointer";
-          checkoutBtn.innerHTML = `💬 Pesan via WhatsApp`;
+          checkoutBtn.innerHTML = `🧾 Periksa Pesanan`;
         }
       } else {
-        if (badge) {
-          badge.className = "inline-flex items-center gap-1.5 bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-800 px-3.5 py-1.5 rounded-full shadow-sm text-[11px] font-semibold text-red-700 dark:text-red-300";
-          badge.innerHTML = `<span>🔴</span> Open PO Tutup • <a href="https://wa.me/${WA_NUMBER}" target="_blank" class="underline font-bold">Ingin pesan? Bisa hubungi kami 085111637775</a>`;
+        if (topBar) {
+          topBar.className = "bg-red-700 dark:bg-red-900 text-white text-[11px] font-semibold py-1.5 px-4 text-center transition-colors";
+          topBar.innerHTML = `<span>🔴 Open PO Tutup • <a href="https://wa.me/${WA_NUMBER}" target="_blank" class="underline font-bold">Ingin pesan? Bisa hubungi kami 085111637775</a></span>`;
         }
         if (closedBanner) closedBanner.style.display = "flex";
         if (checkoutBtn) {
@@ -369,11 +462,11 @@
 
     async function loadData() {
       loadFailed = false;
+      let bannerUrl = "";
       try {
         const res = await fetch(APPS_SCRIPT_URL);
         const data = await res.json();
         
-        // Mendukung format baru ({ storeStatus, menu }) maupun format lama (array langsung)
         if (Array.isArray(data)) {
           menuItems = data;
           isStoreOpen = true;
@@ -381,12 +474,14 @@
           if (Array.isArray(data.menu)) menuItems = data.menu;
           const statusStr = String(data.storeStatus || "OPEN").trim().toUpperCase();
           isStoreOpen = statusStr !== "CLOSE" && statusStr !== "CLOSED";
+          bannerUrl = data.bannerUrl || "";
         }
       } catch (err) {
         console.error("Gagal mengambil data dari Google Sheets:", err);
         loadFailed = true;
       }
       applyStoreStatusUI();
+      applyBannerUI(bannerUrl);
       renderCategories();
       renderMenu();
     }
@@ -404,7 +499,7 @@
       enableMouseWheelScroll();
     }
 
-    // Keranjang baru dikosongkan setelah pembeli kembali ke halaman ini dari WhatsApp
+    // Keranjang dikosongkan setelah pembeli kembali ke halaman ini dari WhatsApp
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && pendingClearCart) {
         pendingClearCart = false;
@@ -425,16 +520,7 @@
     function getPhotoUrl(item) {
       let rawUrl = item.FOTO || item.foto || item.image || item.Image || "";
       if (!rawUrl) return "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?w=500";
-      
-      rawUrl = rawUrl.split('/view')[0].split('?')[0];
-
-      if (rawUrl.includes("drive.google.com/file/d/")) {
-        const match = rawUrl.match(/\/d\/([^\/]+)/);
-        if (match && match[1]) {
-          return `https://lh3.googleusercontent.com/d/${match[1]}`;
-        }
-      }
-      return rawUrl;
+      return formatDirectDriveUrl(rawUrl);
     }
 
     function getFullName(item) {
@@ -480,38 +566,67 @@
       document.getElementById("imageOverlay").style.display = "none";
     }
 
+    // Ambil foto produk perwakilan otomatis untuk masing-masing kategori lingkaran
+    function getCategoryThumbUrl(cat) {
+      if (cat === "Semua") {
+        const firstRec = menuItems.find(i => isRecommended(i)) || menuItems[0];
+        return firstRec ? getPhotoUrl(firstRec) : "";
+      }
+      const itemsInCat = menuItems.filter(i => (i.KATEGORI || i.category) === cat);
+      const bestInCat = itemsInCat.find(i => isRecommended(i)) || itemsInCat[0];
+      return bestInCat ? getPhotoUrl(bestInCat) : "";
+    }
+
     function renderCategories() {
       const dynamicCats = [...new Set(menuItems.map(i => i.KATEGORI || i.category).filter(Boolean))];
       const cats = ["⭐ Recommend", "Semua", ...dynamicCats];
       
-      // 1. Render Pill Chips (Secara visual ⭐ Recommend yang aktif jika posisi awal)
+      // 1. Render Kategori Lingkaran dengan Foto Produk Otomatis
       const container = document.getElementById("categoryContainer");
       container.innerHTML = cats.map(cat => {
-        const isSelected = selectedCategory === cat || (selectedCategory === "Filter Menu disini" && cat === "⭐ Recommend");
+        const isSelected = selectedCategory === cat;
+        const label = cat === "⭐ Recommend" ? "Recommend" : cat;
+        const thumbUrl = cat === "⭐ Recommend" ? "" : getCategoryThumbUrl(cat);
+
+        const circleVisual = cat === "⭐ Recommend"
+          ? `<span class="text-xl sm:text-2xl">⭐</span>`
+          : (thumbUrl
+              ? `<img src="${thumbUrl}" alt="${label}" class="w-full h-full object-cover" />`
+              : `<span class="text-lg">🥐</span>`);
+
         return `
           <button 
             onclick="selectCategory('${cat}')"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 ${
-              isSelected 
-                ? 'bg-[#5C4033] dark:bg-[#D4A373] text-white dark:text-[#1E1815] shadow-sm' 
-                : 'bg-white dark:bg-[#2A221E] border border-[#E6DFD5] dark:border-[#3D322C] text-[#6E5D4F] dark:text-[#D9CEC1] hover:bg-[#F3ECE0] dark:hover:bg-[#382E28]'
-            }"
+            class="flex flex-col items-center gap-1.5 flex-shrink-0 w-16 sm:w-20 group cursor-pointer focus:outline-none"
           >
-            ${cat}
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 transition-all ${
+              isSelected
+                ? 'ring-2 ring-[#5C4033] dark:ring-[#D4A373] bg-[#5C4033]/10 dark:bg-[#D4A373]/20 scale-105'
+                : 'border border-[#E6DFD5] dark:border-[#3D322C] bg-white dark:bg-[#2A221E] group-hover:border-[#8C7A6B]'
+            }">
+              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-[#F3ECE0] dark:bg-[#332A24]">
+                ${circleVisual}
+              </div>
+            </div>
+            <span class="text-[11px] leading-tight text-center line-clamp-2 transition-colors ${
+              isSelected
+                ? 'font-bold text-[#5C4033] dark:text-[#D4A373]'
+                : 'font-medium text-[#6E5D4F] dark:text-[#D9CEC1]'
+            }">
+              ${label}
+            </span>
           </button>
         `;
       }).join("");
 
-      // 2. Render Dropdown dengan Default Option "Filter Menu disini"
+      // 2. Render Dropdown Filter di Samping Search
       const selectEl = document.getElementById("categorySelect");
       if (selectEl) {
-        let optionsHTML = `<option value="Filter Menu disini" ${selectedCategory === 'Filter Menu disini' ? 'selected' : ''}>Filter Menu disini</option>`;
-        optionsHTML += cats.map(cat => `
+        selectEl.innerHTML = cats.map(cat => `
           <option value="${cat}" ${selectedCategory === cat ? 'selected' : ''}>
             ${cat}
           </option>
         `).join("");
-        selectEl.innerHTML = optionsHTML;
       }
     }
 
@@ -561,6 +676,7 @@
       renderMenu();
 
       if (cart.length === 0) {
+        closeOrderReceiptModal();
         closeCartModal();
       }
     }
@@ -569,13 +685,10 @@
       const totalItems = cart.reduce((a, b) => a + b.qty, 0);
       const totalPrice = cart.reduce((a, b) => a + (b.price * b.qty), 0);
       
-      // 1. Update Tombol Keranjang Header Atas
       const countSpan = document.getElementById("cartItemCount");
       const btn = document.getElementById("mainCartBtn");
       
-      if (countSpan) {
-        countSpan.innerText = totalItems;
-      }
+      if (countSpan) countSpan.innerText = totalItems;
       
       if (btn && shouldAnimate) {
         btn.classList.remove("animate-cart-bounce");
@@ -583,7 +696,6 @@
         btn.classList.add("animate-cart-bounce");
       }
 
-      // 2. Update Sticky Floating Bottom Cart Bar
       const floatingBar = document.getElementById("floatingCartBar");
       const floatingCount = document.getElementById("floatingCartCount");
       const floatingTotal = document.getElementById("floatingCartTotal");
@@ -617,13 +729,11 @@
     function openCartModal() {
       applyStoreStatusUI();
       renderCartModalContent();
-      const modal = document.getElementById("cartOverlay");
-      modal.style.display = "flex";
+      document.getElementById("cartOverlay").style.display = "flex";
     }
 
     function closeCartModal() {
-      const modal = document.getElementById("cartOverlay");
-      modal.style.display = "none";
+      document.getElementById("cartOverlay").style.display = "none";
     }
 
     function renderCartModalContent() {
@@ -672,9 +782,10 @@
       totalPriceContainer.innerText = `Rp ${total.toLocaleString('id-ID')}`;
     }
 
-    function sendCartWA() {
+    // STEP 1 CHECKOUT: Validasi & Tampilkan Modal "Periksa Struk Pesanan"
+    function openOrderReceiptModal() {
       if (!isStoreOpen) {
-        alert("Maaf, pemesanan Open PO sedang ditutup sementara. Cek jadwal berikutnya di WhatsApp 085111637775.");
+        alert("Maaf, pemesanan Open PO sedang ditutup sementara. Ingin pesan? Bisa hubungi kami di WhatsApp 085111637775.");
         return;
       }
 
@@ -685,12 +796,68 @@
 
       const customerNameInput = document.getElementById("customerNameInput");
       const customerNoteInput = document.getElementById("customerNoteInput");
-      
       const name = customerNameInput ? customerNameInput.value.trim() : "";
       const note = customerNoteInput ? customerNoteInput.value.trim() : "";
 
       if (!name) {
-        alert("Mohon isi Nama Kamu terlebih dahulu sebelum pesan.");
+        alert("Mohon isi Nama Pemesan terlebih dahulu sebelum melanjutkan.");
+        customerNameInput.focus();
+        return;
+      }
+
+      // Isi data ke Kartu Struk
+      document.getElementById("receiptCustomerName").innerText = name;
+      const noteRow = document.getElementById("receiptNoteRow");
+      const noteEl = document.getElementById("receiptCustomerNote");
+      if (note) {
+        noteEl.innerText = note;
+        noteRow.style.display = "flex";
+      } else {
+        noteRow.style.display = "none";
+      }
+
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      document.getElementById("receiptItemHeader").innerText = `Rincian Pesanan (${totalQty} Item)`;
+
+      let total = 0;
+      document.getElementById("receiptItemsList").innerHTML = cart.map(item => {
+        const subtotal = item.price * item.qty;
+        total += subtotal;
+        return `
+          <div class="flex items-start justify-between gap-2 text-xs">
+            <div>
+              <p class="font-bold text-[#3D2E24] dark:text-[#F3ECE0]">${item.name}</p>
+              <p class="text-[11px] text-[#8C7A6B] dark:text-[#B8A89A]">${item.qty} x Rp ${item.price.toLocaleString('id-ID')}</p>
+            </div>
+            <span class="font-bold text-[#3D2E24] dark:text-[#F3ECE0] flex-shrink-0">Rp ${subtotal.toLocaleString('id-ID')}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("receiptTotalPrice").innerText = `Rp ${total.toLocaleString('id-ID')}`;
+      document.getElementById("receiptOverlay").style.display = "flex";
+    }
+
+    function closeOrderReceiptModal() {
+      document.getElementById("receiptOverlay").style.display = "none";
+    }
+
+    function editMenuFromReceipt() {
+      closeOrderReceiptModal();
+      closeCartModal();
+    }
+
+    // STEP 2 CHECKOUT: Kirim ke Order_Log, Notif Telegram, & Buka WhatsApp setelah konfirmasi
+    function confirmAndSendOrder() {
+      if (!isStoreOpen || cart.length === 0) return;
+
+      const customerNameInput = document.getElementById("customerNameInput");
+      const customerNoteInput = document.getElementById("customerNoteInput");
+      const name = customerNameInput ? customerNameInput.value.trim() : "";
+      const note = customerNoteInput ? customerNoteInput.value.trim() : "";
+
+      if (!name) {
+        closeOrderReceiptModal();
         customerNameInput.focus();
         return;
       }
@@ -715,7 +882,7 @@
         text += `\n*Catatan Pemesan:* ${note}`;
       }
 
-      // Kirim notifikasi ke Telegram + catat ke Google Sheets (Order_Log) di background
+      // Kirim notifikasi ke Telegram + catat ke Google Sheets (Order_Log)
       try {
         fetch(APPS_SCRIPT_URL, {
           method: "POST",
@@ -737,23 +904,25 @@
         alert("WhatsApp tidak bisa dibuka otomatis. Izinkan pop-up untuk situs ini, atau hubungi kami di 085111637775. Keranjangmu masih tersimpan.");
         return;
       }
-      // Keranjang dikosongkan saat pembeli kembali ke halaman ini
+
       pendingClearCart = true;
+      closeOrderReceiptModal();
       closeCartModal();
     }
 
     function renderMenu() {
       const grid = document.getElementById("menuGrid");
+      const sectionTitleEl = document.getElementById("activeSectionTitle");
+      const countLabelEl = document.getElementById("menuCountLabel");
+
       const filtered = menuItems.filter(item => {
         const name = item.NAMA || item.name || "";
         const category = item.KATEGORI || item.category || "";
         
         let matchCat = false;
-        // JIKA AWAL DIBUKA (Filter Menu disini) ATAU ⭐ Recommend, MAKA TAMPILKAN MENU RECOMMEND
         if (searchQuery.trim() !== "") {
-          // Saat mencari, cari di semua menu (tidak dibatasi kategori aktif)
           matchCat = true;
-        } else if (selectedCategory === "Filter Menu disini" || selectedCategory === "⭐ Recommend") {
+        } else if (selectedCategory === "⭐ Recommend") {
           matchCat = isRecommended(item);
         } else if (selectedCategory === "Semua") {
           matchCat = true;
@@ -764,6 +933,22 @@
         const matchSearch = name.toLowerCase().includes(searchQuery.trim().toLowerCase());
         return matchCat && matchSearch;
       });
+
+      // Update judul seksi & jumlah menu dinamis
+      if (sectionTitleEl) {
+        if (searchQuery.trim() !== "") {
+          sectionTitleEl.innerText = `Hasil Pencarian "${searchQuery.trim()}"`;
+        } else if (selectedCategory === "⭐ Recommend") {
+          sectionTitleEl.innerText = "⭐ Menu Rekomendasi";
+        } else if (selectedCategory === "Semua") {
+          sectionTitleEl.innerText = "Semua Menu";
+        } else {
+          sectionTitleEl.innerText = selectedCategory;
+        }
+      }
+      if (countLabelEl) {
+        countLabelEl.innerText = `${filtered.length} Pilihan Menu`;
+      }
 
       if (loadFailed && menuItems.length === 0) {
         grid.innerHTML = `
